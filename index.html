@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,192 +5,180 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuenta atrás - Domingo de Ramos</title>
 
+<!-- Fuente digital -->
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    background: #000;
-    color: #ff9f1a;
-    font-family: 'Orbitron', sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 20px;
-}
-
-.container {
-    width: 100%;
-    max-width: 1200px;
-}
-
-.container h1 {
-    font-size: clamp(1.7rem, 6vw, 6rem);
-    margin-bottom: 30px;
-    letter-spacing: 4px;
-    line-height: 1.3;
-}
-
-.timer {
-    font-size: clamp(1.2rem, 5vw, 5rem);
-    letter-spacing: 2px;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-}
-
-.date {
-    margin-top: 20px;
-    font-size: clamp(1rem, 3vw, 3rem);
-    opacity: 0.8;
-}
-
-/* Móviles */
-@media (max-width: 600px) {
     body {
-        padding: 15px;
+        margin: 0;
+        height: 100vh;
+        background: black;
+        color: #ff9f1a;
+        font-family: ;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
     }
 
     .container h1 {
-        font-size: clamp(1.5rem, 7vw, 2.5rem);
-        letter-spacing: 2px;
-        margin-bottom: 35px;
+        font-size: 6rem;
+        margin-bottom: 30px;
+        letter-spacing: 4px;
     }
 
     .timer {
-        font-size: clamp(0.95rem, 4.5vw, 1.6rem);
-        letter-spacing: 0;
+        font-size: 5rem;
+        letter-spacing: 2px;
     }
 
     .date {
-        font-size: 1rem;
-        margin-top: 25px;
-    }
-}
-
-/* Móviles pequeños */
-@media (max-width: 360px) {
-    .timer {
-        font-size: 0.85rem;
+        margin-top: 15px;
+        font-size: 3rem;
+        opacity: 0.8;
     }
 
-    .container h1 {
-        font-size: 1.4rem;
+    /* En escritorio los días siguen en la misma línea que la hora */
+    .days-line {
+        display: inline;
     }
-}
+
+    /* ---------- Versión móvil ---------- */
+    @media (max-width: 600px) {
+        body {
+            height: 100vh;
+            height: 100dvh;
+            padding: 0 16px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+        }
+
+        .container h1 {
+            font-size: 2.4rem;
+            margin: 0 0 24px;
+            letter-spacing: 2px;
+            overflow-wrap: break-word;
+        }
+
+        .timer {
+            font-size: 2.6rem;
+            letter-spacing: 1px;
+        }
+
+        /* Días arriba, hora debajo */
+        .days-line {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .date {
+            margin-top: 20px;
+            font-size: 1.4rem;
+        }
+    }
+
+    /* Móviles muy estrechos */
+    @media (max-width: 360px) {
+        .container h1 { font-size: 2rem; }
+        .timer { font-size: 2.2rem; }
+        .date { font-size: 1.2rem; }
+    }
 </style>
 </head>
 
 <body>
 
 <div class="container">
-
     <h1>DOMINGO DE RAMOS</h1>
 
     <div class="timer">
-        <span id="days">000</span> días
+        <span class="days-line"><span id="days">000</span> días</span>
         <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
     </div>
 
     <div class="date" id="date"></div>
-
 </div>
 
 <script>
-function easterSunday(year) {
-    const a = year % 19;
-    const b = Math.floor(year / 100);
-    const c = year % 100;
-    const d = Math.floor(b / 4);
-    const e = b % 4;
-    const f = Math.floor((b + 8) / 25);
-    const g = Math.floor((b - f + 1) / 3);
-    const h = (19 * a + b - d - g + 15) % 30;
-    const i = Math.floor(c / 4);
-    const k = c % 4;
-    const l = (32 + 2 * e + 2 * i - h - k) % 7;
-    const m = Math.floor((a + 11 * h + 22 * l) / 451);
-    const month = Math.floor((h + l - 7 * m + 114) / 31);
-    const day = ((h + l - 7 * m + 114) % 31) + 1;
-
-    return new Date(year, month - 1, day);
-}
-
-function palmSunday(year) {
-    const d = easterSunday(year);
-    d.setDate(d.getDate() - 7);
-    d.setHours(0, 0, 0, 0);
-    return d;
-}
-
-function nextPalmSunday() {
-    const now = new Date();
-    let target = palmSunday(now.getFullYear());
-
-    if (now > target) {
-        target = palmSunday(now.getFullYear() + 1);
+    // Calcula el Domingo de Pascua (algoritmo de Meeus/Jones/Butcher)
+    function easterSunday(year) {
+        const a = year % 19;
+        const b = Math.floor(year / 100);
+        const c = year % 100;
+        const d = Math.floor(b / 4);
+        const e = b % 4;
+        const f = Math.floor((b + 8) / 25);
+        const g = Math.floor((b - f + 1) / 3);
+        const h = (19 * a + b - d - g + 15) % 30;
+        const i = Math.floor(c / 4);
+        const k = c % 4;
+        const l = (32 + 2 * e + 2 * i - h - k) % 7;
+        const m = Math.floor((a + 11 * h + 22 * l) / 451);
+        const month = Math.floor((h + l - 7 * m + 114) / 31); // 3 = marzo, 4 = abril
+        const day = ((h + l - 7 * m + 114) % 31) + 1;
+        return new Date(year, month - 1, day);
     }
 
-    return target;
-}
+    // Domingo de Ramos = una semana antes de Pascua, a las 00:00
+    function palmSunday(year) {
+        const d = easterSunday(year);
+        d.setDate(d.getDate() - 7);
+        d.setHours(0, 0, 0, 0);
+        return d;
+    }
 
-let target = nextPalmSunday();
-
-function showDate() {
-    document.getElementById("date").textContent =
-        target.toLocaleDateString("es-ES", {
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-}
-
-function updateCountdown() {
-    const now = new Date();
-    const distance = target - now;
-
-    if (distance <= 0) {
-        document.querySelector(".timer").textContent =
-            "¡Ha llegado el día!";
-
-        const endOfDay = new Date(target);
-        endOfDay.setHours(23, 59, 59, 999);
-
-        if (now > endOfDay) {
-            target = nextPalmSunday();
-            showDate();
+    // Próximo Domingo de Ramos (si ya pasó este año, pasa al siguiente)
+    function nextPalmSunday() {
+        const now = new Date();
+        let target = palmSunday(now.getFullYear());
+        if (now > target) {
+            target = palmSunday(now.getFullYear() + 1);
         }
-        return;
+        return target;
     }
 
-    const days = Math.floor(distance / 86400000);
-    const hours = Math.floor((distance % 86400000) / 3600000);
-    const minutes = Math.floor((distance % 3600000) / 60000);
-    const seconds = Math.floor((distance % 60000) / 1000);
+    let target = nextPalmSunday();
 
-    document.getElementById("days").textContent =
-        String(days).padStart(3, "0");
+    function showDate() {
+        document.getElementById("date").textContent = target.toLocaleDateString("es-ES", {
+            day: "numeric", month: "long", year: "numeric"
+        });
+    }
 
-    document.getElementById("hours").textContent =
-        String(hours).padStart(2, "0");
+    function updateCountdown() {
+        const now = new Date();
+        const distance = target - now;
 
-    document.getElementById("minutes").textContent =
-        String(minutes).padStart(2, "0");
+        // Si llega el día, mostramos el mensaje y luego se prepara el siguiente año
+        if (distance <= 0) {
+            document.querySelector(".timer").textContent = "¡Ha llegado el día!";
+            // Cuando termine el domingo, apunta al siguiente
+            const endOfDay = new Date(target);
+            endOfDay.setHours(23, 59, 59, 999);
+            if (now > endOfDay) {
+                target = nextPalmSunday();
+                location.reload();
+            }
+            return;
+        }
 
-    document.getElementById("seconds").textContent =
-        String(seconds).padStart(2, "0");
-}
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-showDate();
-updateCountdown();
-setInterval(updateCountdown, 1000);
+        document.getElementById("days").textContent = String(days).padStart(3, "0");
+        document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+        document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+        document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+    }
+
+    showDate();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 </script>
-
 </body>
 </html>
