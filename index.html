@@ -63,15 +63,11 @@
             overflow-wrap: break-word;
         }
 
+        /* Todo en una sola línea, el tamaño se ajusta al ancho de la pantalla */
         .timer {
-            font-size: 2.6rem;
-            letter-spacing: 1px;
-        }
-
-        /* Días arriba, hora debajo */
-        .days-line {
-            display: block;
-            margin-bottom: 8px;
+            font-size: 8vw;
+            letter-spacing: 0;
+            white-space: nowrap;
         }
 
         .date {
@@ -83,7 +79,6 @@
     /* Móviles muy estrechos */
     @media (max-width: 360px) {
         .container h1 { font-size: 2rem; }
-        .timer { font-size: 2.2rem; }
         .date { font-size: 1.2rem; }
     }
 </style>
