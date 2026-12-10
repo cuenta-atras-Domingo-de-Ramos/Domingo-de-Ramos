@@ -2,40 +2,82 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cuenta atrás - Domingo de Ramos</title>
 
 <!-- Fuente digital -->
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
-    body {
+    * {
+        box-sizing: border-box;
+    }
+
+    html, body {
         margin: 0;
-        height: 100vh;
+        padding: 0;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
         background: black;
         color: #ff9f1a;
-        font-family: ;
+        font-family: 'Orbitron', 'Courier New', monospace;
         display: flex;
         justify-content: center;
         align-items: center;
         text-align: center;
+        padding: 20px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 1000px;
     }
 
     .container h1 {
-        font-size: 6rem;
-        margin-bottom: 30px;
-        letter-spacing: 4px;
+        font-size: clamp(1.8rem, 8vw, 6rem);
+        margin: 0 0 30px;
+        letter-spacing: clamp(1px, 0.5vw, 4px);
+        line-height: 1.1;
+        word-break: break-word;
     }
 
     .timer {
-        font-size: 5rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: baseline;
+        gap: 0.3em 0.8em;
+        font-size: clamp(1.8rem, 8vw, 5rem);
         letter-spacing: 2px;
+    }
+
+    .timer .part {
+        white-space: nowrap;
+    }
+
+    .message {
+        font-size: clamp(1.8rem, 8vw, 5rem);
     }
 
     .date {
         margin-top: 15px;
-        font-size: 3rem;
+        font-size: clamp(1.1rem, 5vw, 3rem);
         opacity: 0.8;
+    }
+
+    /* Móvil: días en una línea y hh:mm:ss en otra */
+    @media (max-width: 600px) {
+        .timer {
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2em;
+        }
+        .container h1 {
+            margin-bottom: 20px;
+        }
     }
 </style>
 </head>
@@ -45,10 +87,12 @@
 <div class="container">
     <h1>DOMINGO DE RAMOS</h1>
 
-    <div class="timer">
-        <span id="days">000</span> días
-        <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+    <div class="timer" id="timer">
+        <div class="part"><span id="days">000</span> días</div>
+        <div class="part"><span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span></div>
     </div>
+
+    <div class="message" id="message" hidden>¡Ha llegado el día!</div>
 
     <div class="date" id="date"></div>
 </div>
@@ -81,11 +125,17 @@
         return d;
     }
 
-    // Próximo Domingo de Ramos (si ya pasó este año, pasa al siguiente)
+    function endOfDay(date) {
+        const d = new Date(date);
+        d.setHours(23, 59, 59, 999);
+        return d;
+    }
+
+    // Próximo Domingo de Ramos (pasa al siguiente año cuando termina el día)
     function nextPalmSunday() {
         const now = new Date();
         let target = palmSunday(now.getFullYear());
-        if (now > target) {
+        if (now > endOfDay(target)) {
             target = palmSunday(now.getFullYear() + 1);
         }
         return target;
@@ -103,18 +153,18 @@
         const now = new Date();
         const distance = target - now;
 
-        // Si llega el día, mostramos el mensaje y luego se prepara el siguiente año
         if (distance <= 0) {
-            document.querySelector(".timer").textContent = "¡Ha llegado el día!";
-            // Cuando termine el domingo, apunta al siguiente
-            const endOfDay = new Date(target);
-            endOfDay.setHours(23, 59, 59, 999);
-            if (now > endOfDay) {
-                target = nextPalmSunday();
+            document.getElementById("timer").hidden = true;
+            document.getElementById("message").hidden = false;
+            // Cuando termine el domingo, apunta al siguiente año
+            if (now > endOfDay(target)) {
                 location.reload();
             }
             return;
         }
+
+        document.getElementById("timer").hidden = false;
+        document.getElementById("message").hidden = true;
 
         const days = Math.floor(distance / (1000 * 60 * 60 * 24));
         const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
